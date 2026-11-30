@@ -1,6 +1,7 @@
 info:
   name: Q-ID informações
   type: http
+  seq: 4
 
 http:
   method: POST
@@ -18,3 +19,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

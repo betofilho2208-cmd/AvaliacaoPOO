@@ -1,6 +1,7 @@
 info:
   name: Q-Verificacao
   type: http
+  seq: 5
 
 http:
   method: POST
@@ -19,4 +20,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-​
+  forwardAuthorizationHeader: true
