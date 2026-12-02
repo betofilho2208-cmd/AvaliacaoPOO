@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Tempo de geração: 25/11/2026 às 13:56
--- Versão do servidor: 8.4.7
--- Versão do PHP: 8.3.28
+-- Tempo de geração: 29/11/2026 às 22:16
+-- Versão do servidor: 9.7.4
+-- Versão do PHP: 8.5.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `hospedes` (
   `senha` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id_hospede`),
   UNIQUE KEY `cpf` (`cpf`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Despejando dados para a tabela `hospedes`
@@ -46,7 +46,8 @@ INSERT INTO `hospedes` (`id_hospede`, `nome`, `cpf`, `telefone`, `senha`) VALUES
 (1, 'Egberto', '61927370370', '88994878829', NULL),
 (3, 'Jefferson', '10344636321', '88992018883', NULL),
 (4, 'Yllana', '00987654321', '88997367218', '$2b$10$ZIUd97lAdNCLETThW6f4SutR9yvW5xlUt044ULv60cZ/fJibvXeOG'),
-(5, 'Alan', '11123456789', '88992314590', '$2b$10$OxGqgG4qwcjzRhNdLaIga.9UT55Z3AbPUsa/iWO.kh5poIC1D7jx.');
+(5, 'Alan', '11123456789', '88992314590', '$2b$10$OxGqgG4qwcjzRhNdLaIga.9UT55Z3AbPUsa/iWO.kh5poIC1D7jx.'),
+(6, 'joaozinho', '89745323100', '88992259743', '$2b$10$9.nmXwWv83AOjI5wUJh7UOX/TNnO0soy4eoe1JYhJvSD9RnOcq5sy');
 
 -- --------------------------------------------------------
 

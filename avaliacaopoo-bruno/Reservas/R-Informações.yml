@@ -1,11 +1,10 @@
 info:
-  name: LoginH
+  name: R-Informações
   type: http
-  seq: 1
 
 http:
-  method: POST
-  url: http://localhost:6969/LoginH
+  method: GET
+  url: http://localhost:6969/InformacoesR
   auth: inherit
 
 settings:

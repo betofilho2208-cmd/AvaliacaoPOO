@@ -47,28 +47,72 @@ Reservrouter.post("/CadastroR", (req, res) => {
                 return res.status(400).json("Quarto já reservado nesse período")
             }
 
-            conn.query(`insert into reservas 
-            (hospede_id, quarto_id, data_checkin, data_checkout) 
-            values (?, ?, ?, ?)`,
-                [hospede_id, quarto_id, dataCheckin, dataCheckout], (err, result) => {
+            // busca o nome do hóspede e quantas vezes ele já se hospedou
+            conn.query(`select nome,
+            (select count(*) from reservas where hospede_id = ?) as hospedagens
+            from hospedes where id_hospede = ?`,
+                [hospede_id, hospede_id], (err, hospede) => {
 
                     if (err) {
-                        console.log("Erro ao cadastrar reserva", err)
-                        return res.status(500).json("Erro ao cadastrar")
+                        console.log("Erro ao buscar hóspede", err)
+                        return res.status(500).json("Erro ao buscar hóspede")
                     }
 
+                    if (hospede.length === 0) {
+                        return res.status(404).json("Hóspede não encontrado")
+                    }
 
-                    conn.query(`select * from quartos where id_quarto = ?`, [quarto_id], (err, result) => {
+                    const nome = hospede[0].nome
+                    const hospedagens = Number(hospede[0].hospedagens)
 
-                        if (err) {
-                            console.log("Erro ao buscar quarto", err)
-                            return res.status(500).json("Erro ao buscar quarto")
-                        }
+                    let desconto = 0;
 
-                        const resultado = Number(result[0].valor_diaria) * diarias
+                    if (hospedagens == 1) {
+                        desconto = 5;
+                    } else if (hospedagens == 2) {
+                        desconto = 10;
+                    } else if (hospedagens == 3) {
+                        desconto = 15;
+                    } else if (hospedagens == 4) {
+                        desconto = 20;
+                    } else if (hospedagens >= 5) {
+                        desconto = 25;
+                    } else {
+                        desconto = 0;
+                    }
 
-                        res.json(`Cadastro realizado com valor R$ ${resultado.toFixed(2)}`)
-                    })
+                    conn.query(`insert into reservas 
+                    (hospede_id, quarto_id, data_checkin, data_checkout) 
+                    values (?, ?, ?, ?)`,
+                        [hospede_id, quarto_id, dataCheckin, dataCheckout], (err, result) => {
+
+                            if (err) {
+                                console.log("Erro ao cadastrar reserva", err)
+                                return res.status(500).json("Erro ao cadastrar")
+                            }
+
+                            conn.query(`select * from quartos where id_quarto = ?`, [quarto_id], (err, result) => {
+
+                                if (err) {
+                                    console.log("Erro ao buscar quarto", err)
+                                    return res.status(500).json("Erro ao buscar quarto")
+                                }
+
+                                const valor = Number(result[0].valor_diaria) * diarias
+
+                                const valorDesconto = valor * desconto / 100;
+                                const valorFinal = valor - valorDesconto;
+
+                                res.json({
+                                    mensagem: "Cadastro realizado com sucesso",
+                                    cliente: nome,
+                                    hospedagens: hospedagens,
+                                    desconto: desconto + "%",
+                                    valor_original: `R$ ${valor.toFixed(2)}`,
+                                    valor_final: `R$ ${valorFinal.toFixed(2)}`
+                                })
+                            })
+                        })
                 })
         })
     })
@@ -106,4 +150,24 @@ Reservrouter.get("/InformacoesR", (req, res) => {
     })
 })
 
+Reservrouter.post("/InfEspecR", (req, res) => {
+    const { id } = req.body
+    conn.query(`select * from reservas where id_reserva ='${id}' `, (err, result) => {
+        if (err) {
+            res.json("Erro ao buscar informações")
+        } else {
+            res.json(result)
+        }
+    })
+})
+
+Reservrouter.get("/InformacoesR", (req, res) => {
+    conn.query("select * from reservas ", (err, result) => {
+        if (err) {
+            res.json("Erro ao buscar informações")
+        } else {
+            res.json(result)
+        }
+    })
+})
 export default Reservrouter;
