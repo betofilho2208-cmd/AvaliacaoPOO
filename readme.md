@@ -1,54 +1,66 @@
-# Sistema de Gerenciamento de Hotel 🏨
+# Sistema de Gerenciamento de Hotel
 
 ## Sobre o projeto
 
 Este projeto foi desenvolvido como parte da avaliação da disciplina de Programação Orientada a Objetos (POO).
 
-O objetivo é criar uma API para gerenciar as principais funções de um hotel, como hóspedes, quartos e reservas.
+O objetivo é desenvolver uma API para gerenciar as principais funções de um hotel, permitindo cadastrar hóspedes, controlar quartos e realizar reservas.
 
 ## Tecnologias utilizadas
 
 - Node.js
 - Express
 - MySQL
+- MySQL2
 - Bcrypt
 - Date-fns
 - Dotenv
+- Bruno (para testes das rotas)
 
 ## Funcionalidades
 
 - Cadastro, consulta, atualização e exclusão de hóspedes.
 - Cadastro e gerenciamento de quartos.
-- Cadastro e controle de reservas.
+- Cadastro, consulta, atualização e exclusão de reservas.
+- Login de hóspedes utilizando CPF e senha.
+- Criptografia de senhas utilizando Bcrypt.
 - Verificação da disponibilidade dos quartos.
-- Cálculo do valor das reservas.
-- Proteção de senhas utilizando Bcrypt.
+- Verificação de reservas existentes para evitar conflitos de datas.
+- Cálculo do valor das diárias.
+- Sistema de fidelidade com descontos de acordo com a quantidade de hospedagens anteriores.
 
 ## Como executar o projeto
 
-**1. Clone o repositório:**
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/betofilho2208-cmd/AvaliacaoPOO.git
 ```
 
-**2. Entre na pasta do projeto:**
+### 2. Entrar na pasta do projeto
 
 ```bash
 cd AvaliacaoPOO
 ```
 
-**3. Instale as dependências:**
+### 3. Instalar as dependências
 
 ```bash
 npm install
 ```
 
-**4. Configure o banco de dados:**
+### 4. Configurar o banco de dados
 
-- Abra o phpMyAdmin.
-- Importe o arquivo `hoteispoo.sql`.
-- Crie um arquivo `.env` na pasta principal e configure os dados do MySQL:
+O projeto utiliza MySQL para armazenar as informações.
+
+Para configurar:
+
+1. Abra o phpMyAdmin.
+2. Crie um banco de dados chamado `hoteispoo`.
+3. Importe o arquivo `hoteispoo.sql`.
+4. Crie um arquivo chamado `.env` na pasta principal do projeto.
+
+Configure as informações de conexão:
 
 ```env
 host=localhost
@@ -57,7 +69,11 @@ password=
 database=hoteispoo
 ```
 
-**5. Inicie o servidor:**
+Altere os valores conforme a configuração do seu MySQL.
+
+### 5. Iniciar o servidor
+
+Execute o comando:
 
 ```bash
 npm run dev
@@ -65,50 +81,63 @@ npm run dev
 
 O servidor será iniciado na porta `6969`.
 
-## Testes
+Endereço base:
 
-As rotas da API podem ser testadas utilizando o Bruno. A coleção de requisições está disponível na pasta `avaliacaopoo-bruno`.
+```text
+http://localhost:6969
+```
 
----
 ## Rotas da API
 
-Endereço base: `http://localhost:6969`
+As rotas estão organizadas em arquivos separados dentro da pasta `src/Router`.
 
 ### Hóspedes
 
 | Método | Rota | Função |
 |---|---|---|
-| POST | `/CadastroH` | Cadastrar hóspede |
-| POST | `/VerificacaoH` | Verificar hóspede pelo CPF |
+| POST | `/CadastroH` | Cadastrar um hóspede |
+| POST | `/VerificacaoH` | Consultar hóspede pelo CPF |
 | GET | `/InformacoesH` | Listar todos os hóspedes |
-| POST | `/InfEspecH` | Buscar hóspede pelo ID |
-| PUT | `/AtualizarH` | Atualizar dados do hóspede |
-| DELETE | `/DeleteH` | Excluir hóspede |
+| POST | `/InfEspecH` | Consultar hóspede pelo ID |
+| PUT | `/AtualizarH` | Atualizar informações do hóspede |
+| DELETE | `/DeleteH` | Excluir um hóspede |
 
 **Dados utilizados:**
 
 - Cadastro: `nome`, `cpf`, `telefone`, `senha`.
 - Verificação: `cpf`.
-- Busca específica: `id`.
+- Consulta específica: `id`.
 - Atualização: `nome`, `cpf`, `telefone`, `id`.
 - Exclusão: `id`.
+
+### Autenticação
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | `/LoginH` | Realizar login do hóspede |
+
+**Dados utilizados:**
+
+- Login: `cpf`, `senha`.
+
+A senha é protegida utilizando Bcrypt no momento do cadastro. Durante o login, o sistema utiliza `bcrypt.compare` para verificar se a senha informada corresponde ao hash armazenado no banco de dados.
 
 ### Quartos
 
 | Método | Rota | Função |
 |---|---|---|
-| POST | `/CadastroQ` | Cadastrar quarto |
+| POST | `/CadastroQ` | Cadastrar um quarto |
 | POST | `/VerificacaoQ` | Verificar se o quarto está cadastrado |
 | GET | `/InformacoesQ` | Listar todos os quartos |
-| POST | `/InfEspecQ` | Buscar quarto pelo ID |
-| PUT | `/AtualizarQ` | Atualizar dados do quarto |
-| DELETE | `/DeleteQ` | Excluir quarto |
+| POST | `/InfEspecQ` | Consultar quarto pelo ID |
+| PUT | `/AtualizarQ` | Atualizar informações do quarto |
+| DELETE | `/DeleteQ` | Excluir um quarto |
 
 **Dados utilizados:**
 
 - Cadastro: `numero`, `tipo`, `valor_diaria`, `status`.
 - Verificação: `numero`, `tipo`.
-- Busca específica: `id`.
+- Consulta específica: `id`.
 - Atualização: `numero`, `tipo`, `valor_diaria`, `status`, `id`.
 - Exclusão: `id`.
 
@@ -116,31 +145,89 @@ Endereço base: `http://localhost:6969`
 
 | Método | Rota | Função |
 |---|---|---|
-| POST | `/CadastroR` | Cadastrar reserva |
+| POST | `/CadastroR` | Cadastrar uma reserva |
+| POST | `/InfEspecR` | Consultar reserva pelo ID |
 | GET | `/InformacoesR` | Listar todas as reservas |
-| PUT | `/AtualizarR` | Atualizar reserva |
-| DELETE | `/DeleteR` | Excluir reserva |
+| PUT | `/AtualizarR` | Atualizar uma reserva |
+| DELETE | `/DeleteR` | Excluir uma reserva |
 
 **Dados utilizados:**
 
 - Cadastro: `hospede_id`, `quarto_id`, `checkin`, `checkout`.
+- Consulta específica: `id`.
 - Atualização: `hospede_id`, `quarto_id`, `checkin`, `checkout`, `id_reserva`.
 - Exclusão: `id_reserva`.
 
-**Observação:** as datas devem ser enviadas no formato `dd/MM/yyyy`. O sistema verifica a disponibilidade do quarto e se já existe uma reserva para o período informado.
+As datas de entrada e saída devem ser enviadas no formato `dd/MM/yyyy`.
 
-### Usuários
+O sistema calcula a quantidade de diárias utilizando a biblioteca Date-fns e verifica se o quarto está disponível e se existem outras reservas para o período solicitado.
 
-| Método | Rota | Função |
-|---|---|---|
-| POST | `/Cadastro` | Cadastrar usuário |
+## Sistema de fidelidade
 
-**Dados utilizados:**
+O sistema possui uma funcionalidade de fidelidade para os hóspedes.
 
-- Cadastro: `nome`, `email`, `senha`.
+Ao realizar uma nova reserva, a API consulta quantas reservas anteriores aquele hóspede possui e calcula um desconto conforme a quantidade de hospedagens registradas.
 
-As senhas são protegidas utilizando Bcrypt antes de serem armazenadas no banco de dados.
+| Hospedagens anteriores | Desconto |
+|---|---|
+| Nenhuma | 0% |
+| 1 hospedagem | 5% |
+| 2 hospedagens | 10% |
+| 3 hospedagens | 15% |
+| 4 hospedagens | 20% |
+| 5 ou mais | 25% |
 
-### Testes
+O valor da reserva é calculado considerando a quantidade de diárias, o preço diário do quarto e o desconto correspondente.
 
-As rotas podem ser testadas pelo Bruno. A coleção de requisições está disponível na pasta `avaliacaopoo-bruno` do projeto.
+## Banco de dados
+
+O banco de dados utilizado é o MySQL, com três tabelas principais:
+
+- **hospedes:** armazena os dados e as senhas dos hóspedes.
+- **quartos:** armazena os números, tipos, valores das diárias e status dos quartos.
+- **reservas:** registra os hóspedes, quartos e períodos das reservas.
+
+As tabelas de reservas possuem chaves estrangeiras que relacionam cada reserva ao hóspede e ao quarto correspondente.
+
+O projeto também possui uma tabela `usuarios` no arquivo SQL.
+
+## Testes
+
+As rotas podem ser testadas utilizando o Bruno.
+
+A coleção de requisições está disponível na pasta `avaliacaopoo-bruno`, permitindo testar os métodos HTTP e enviar os dados necessários para cada operação.
+
+## Estrutura do projeto
+
+```text
+AvaliacaoPOO/
+│
+├── src/
+│   ├── database/
+│   │   └── conf.db.js
+│   │
+│   ├── Router/
+│   │   ├── auth/
+│   │   │   └── auth.js
+│   │   │
+│   │   ├── hospedes/
+│   │   │   └── hospedes.js
+│   │   │
+│   │   ├── quartos/
+│   │   │   └── quartos.js
+│   │   │
+│   │   └── reservas/
+│   │       └── reservas.js
+│   │
+│   └── server.js
+│
+├── avaliacaopoo-bruno/
+├── hoteispoo.sql
+├── .gitignore
+├── package.json
+└── readme.md
+```
+
+## Desenvolvedor
+
+Projeto desenvolvido para a avaliação da disciplina de Programação Orientada a Objetos (POO).
