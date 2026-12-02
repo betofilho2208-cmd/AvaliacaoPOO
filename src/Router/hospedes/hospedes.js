@@ -78,7 +78,7 @@ Hospedesrouter.delete("/DeleteH", (req, res) => {
 })
 
 Hospedesrouter.get("/InformacoesH", (req, res) => {
-    conn.query("select * from hospedes ", (err, result) => {
+    conn.query("SELECT id_hospede, nome, cpf, telefone FROM hospedes", (err, result) => {
         if (err) {
             res.json("Erro ao buscar informações")
         } else {
@@ -89,7 +89,7 @@ Hospedesrouter.get("/InformacoesH", (req, res) => {
 
 Hospedesrouter.post("/InfEspecH", (req, res) => {
     const { id } = req.body
-    conn.query(`select * from hospedes where id_hospede ='${id}' `, (err, result) => {
+    conn.query(`select id_hospede, nome, cpf, telefone from hospedes where id_hospede ='${id}' `, (err, result) => {
         if (err) {
             res.json("Erro ao buscar informações")
         } else {

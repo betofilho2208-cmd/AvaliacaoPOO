@@ -161,13 +161,4 @@ Reservrouter.post("/InfEspecR", (req, res) => {
     })
 })
 
-Reservrouter.get("/InformacoesR", (req, res) => {
-    conn.query("select * from reservas ", (err, result) => {
-        if (err) {
-            res.json("Erro ao buscar informações")
-        } else {
-            res.json(result)
-        }
-    })
-})
 export default Reservrouter;
