@@ -6,6 +6,13 @@ info:
 http:
   method: POST
   url: http://localhost:6969/LoginH
+  body:
+    type: json
+    data: |-
+      {
+        "cpf":"",
+        "senha":""
+      }
   auth: inherit
 
 settings:
